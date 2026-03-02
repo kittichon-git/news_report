@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Report Generator | สร้างตารางข่าวอัตโนมัติ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #ff8f00;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .status.loading {
+            display: block;
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .config-link {
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .config-link a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>News Report Generator</h1>
+        <p class="subtitle">ระบบสร้างตารางไฟล์ประมูล PDF อัตโนมัติลงใน Google Sheet</p>
+
+        <div class="input-group">
+            <label for="allFolderUrl">URL โฟลเดอร์ข่าวทั้งหมด</label>
+            <input type="text" id="allFolderUrl" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label for="newFolderUrl">URL โฟลเดอร์ข่าวมาใหม่</label>
+            <input type="text" id="newFolderUrl" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+        </div>
+
+        <button id="createBtn" class="btn">
+            <span>สร้างตารางข่าว</span>
+        </button>
+
+        <div id="statusBox" class="status"></div>
+
+        <div class="config-link">
+            <p>ตั้งค่า Web App URL ที่นี่: <a href="#" id="setupUrl">คลิกเพื่อตั้งค่า</a></p>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'GAS_WEB_APP_URL'; // จะถูกแทนที่ด้วยค่าที่ผู้ใช้กรอกครั้งแรก
+        
+        const createBtn = document.getElementById('createBtn');
+        const statusBox = document.getElementById('statusBox');
+        const allFolderUrlInput = document.getElementById('allFolderUrl');
+        const newFolderUrlInput = document.getElementById('newFolderUrl');
+        const setupLink = document.getElementById('setupUrl');
+
+        let gasUrl = localStorage.getItem('gas_url') || '';
+
+        setupLink.onclick = (e) => {
+            e.preventDefault();
+            const url = prompt('กรุณาใส่ Google Apps Script Web App URL:', gasUrl);
+            if (url) {
+                gasUrl = url;
+                localStorage.setItem('gas_url', url);
+                alert('บันทึก URL เรียบร้อยแล้ว');
+            }
+        };
+
+        function extractId(url) {
+            const match = url.match(/[-\w]{25,}/);
+            return match ? match[0] : null;
+        }
+
+        function showStatus(msg, type) {
+            statusBox.innerText = msg;
+            statusBox.className = `status ${type}`;
+        }
+
+        createBtn.onclick = async () => {
+            if (!gasUrl) {
+                alert('กรุณาตั้งค่า Web App URL ก่อนใช้งาน');
+                return;
+            }
+
+            const allId = extractId(allFolderUrlInput.value);
+            const newId = extractId(newFolderUrlInput.value);
+
+            if (!allId || !newId) {
+                showStatus('❌ กรุณาตรวจสอบ URL โฟลเดอร์ให้ถูกต้อง', 'error');
+                return;
+            }
+
+            // บันทึก URL ล่าสุดไว้ในเครื่อง
+            localStorage.setItem('last_all_url', allFolderUrlInput.value);
+            localStorage.setItem('last_new_url', newFolderUrlInput.value);
+
+            createBtn.disabled = true;
+            createBtn.innerHTML = '<div class="loader"></div> <span>กำลังสร้างตาราง...</span>';
+            showStatus('กำลังประมวลผลข้อมูล PDF และสร้าง Google Sheet...', 'loading');
+
+            try {
+                const response = await fetch(gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', // ข้อจำกัดของ GAS Web App เมื่อเรียกข้าม domain
+                    body: JSON.stringify({
+                        allFolderId: allId,
+                        newFolderId: newId
+                    }),
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    }
+                });
+
+                // เนื่องจากโหมด no-cors จะไม่สามารถอ่าน response ได้แน่ชัด
+                // เราจะหน่วงเวลาสักพักแล้วแจ้งว่าส่งคำสั่งสำเร็จ
+                setTimeout(() => {
+                    showStatus('✅ ส่งคำสั่งสร้างตารางเรียบร้อย! กรุณาตรวจสอบในโฟลเดอร์ข่าวมาใหม่ของคุณ', 'success');
+                    createBtn.disabled = false;
+                    createBtn.innerHTML = '<span>สร้างตารางข่าว</span>';
+                }, 3000);
+
+            } catch (err) {
+                showStatus('❌ เกิดข้อผิดพลาด: ' + err.message, 'error');
+                createBtn.disabled = false;
+                createBtn.innerHTML = '<span>สร้างตารางข่าว</span>';
+            }
+        };
+
+        // โหลดค่าล่าสุด
+        allFolderUrlInput.value = localStorage.getItem('last_all_url') || '';
+        newFolderUrlInput.value = localStorage.getItem('last_new_url') || '';
+    </script>
+</body>
+</html>
